@@ -275,6 +275,8 @@ def parse(filename):
     """Return (title, season, types, episode) from a release filename."""
     info = anitopy_parse(filename)
     title = info.get("anime_title") or Path(filename).stem.replace(".", " ")
+    if isinstance(title, list):   # anitopy gives a list when it finds the title in two pieces
+        title = " ".join(str(t) for t in title)
 
     season = info.get("anime_season")
     if isinstance(season, list):

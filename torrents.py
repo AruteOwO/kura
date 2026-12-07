@@ -850,6 +850,8 @@ class QBit:
         except urllib.error.HTTPError as e:
             if e.code == 403:
                 raise PermissionError("qBittorrent refused the login") from e
+            if e.code == 401 and path == "auth/login":   # qBittorrent 5: a wrong user name or password
+                raise QBitError("qBittorrent didn't accept the user name or password") from e
             if e.code == 404:
                 raise FileNotFoundError(path) from e
             raise QBitError(f"qBittorrent answered {e.code}") from e
@@ -876,7 +878,8 @@ class QBit:
         except PermissionError:
             pass
         answer = self._call("auth/login", {"username": self.user, "password": self.password})
-        if answer.strip() != "Ok.":
+        # qBittorrent 4 says "Ok." / "Fails."; qBittorrent 5.3 accepts with an empty 204 and refuses with 401
+        if answer.strip() not in ("Ok.", ""):
             raise QBitError("qBittorrent didn't accept the user name or password")
         self.logged_in = True
 

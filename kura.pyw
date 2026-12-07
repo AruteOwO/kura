@@ -32306,6 +32306,9 @@ class HomePage(QWidget):
             info = files.get(os.path.normcase(f))
             if not info or not r.get("dur") or r.get("pos", 0) < 30:
                 continue
+            # already watched on your list (marked watched, or stopped in the credits): its next episode shows instead
+            if tracking and ((a.entry(info["mid"]) or {}).get("progress") or 0) >= info["ep"]:
+                continue
             item = {**info, "kind": "resume", "pos": r["pos"], "dur": r["dur"], "t": r.get("t", 0)}
             if item["t"] > per_show.get(info["show"], {}).get("t", -1):
                 per_show[info["show"]] = item
